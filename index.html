@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Estadística y Probabilidad Completa</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --primary: #2563eb; --secondary: #7c3aed; --bg: #f1f5f9; --card: #ffffff; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: var(--bg); margin: 0; padding: 20px; color: #1e293b; line-height: 1.5; }
+        .container { max-width: 1100px; margin: auto; }
+        .card { background: var(--card); padding: 25px; border-radius: 15px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); margin-bottom: 25px; border: 1px solid #e2e8f0; }
+        h1 { text-align: center; color: var(--primary); font-size: 2.5rem; margin-bottom: 30px; }
+        h2 { color: var(--secondary); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 0; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        textarea, input { width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; padding: 12px; font-size: 1rem; box-sizing: border-box; }
+        button { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: transform 0.1s, background 0.2s; }
+        button:hover { background: #1d4ed8; transform: translateY(-1px); }
+        button.alt { background: #059669; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 0.9rem; }
+        th, td { border: 1px solid #e2e8f0; padding: 10px; text-align: center; }
+        th { background: #f8fafc; color: var(--primary); }
+        .result-box { background: #f8fafc; padding: 15px; border-radius: 8px; border-left: 4px solid var(--primary); margin-top: 10px; font-family: monospace; white-space: pre-wrap; }
+        .tree-container { display: flex; justify-content: center; overflow-x: auto; padding: 20px; background: white; border-radius: 8px; }
+        .node { border: 2px solid var(--primary); padding: 8px; border-radius: 5px; min-width: 80px; text-align: center; background: #eff6ff; }
+        canvas { width: 100% !important; height: 300px !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📊 Herramienta de Estadística y Probabilidad</h1>
+
+    <!-- 1. INGRESO DE DATOS -->
+    <div class="card">
+        <h2>1. Ingreso de Datos (Mínimo 20)</h2>
+        <p>Introduce números separados por comas o usa el generador.</p>
+        <textarea id="dataInput">10, 12, 15, 12, 18, 20, 22, 15, 12, 18, 25, 20, 15, 12, 18, 20, 22, 15, 12, 18, 25, 30</textarea>
+        <div style="margin-top: 15px; display: flex; gap: 10px;">
+            <button onclick="processAll()">🔄 Procesar y Calcular Todo</button>
+            <button class="alt" onclick="generateRandom()">🎲 Generar Datos Aleatorios</button>
+        </div>
+    </div>
+
+    <div id="mainResults" style="display:none;">
+        
+        <!-- 2. MEDIDAS Y TABLA -->
+        <div class="grid">
+            <div class="card">
+                <h2>Medidas de Tendencia Central</h2>
+                <div id="measures" class="result-box"></div>
+            </div>
+            <div class="card">
+                <h2>Tabla de Frecuencias</h2>
+                <div id="freqTable" style="max-height: 300px; overflow-y: auto;"></div>
+            </div>
+        </div>
+
+        <!-- 3. GRÁFICOS -->
+        <div class="card">
+            <h2>Gráficos Estadísticos</h2>
+            <div class="grid">
+                <div><h3>Histograma y Polígono</h3><canvas id="histChart"></canvas></div>
+                <div><h3>Ojiva</h3><canvas id="ojivaChart"></canvas></div>
+                <div><h3>Diagrama de Pareto</h3><canvas id="paretoChart"></canvas></div>
+            </div>
+        </div>
+
+        <!-- 4. CONJUNTOS -->
+        <div class="card">
+            <h2>Operaciones con Conjuntos</h2>
+            <div class="grid">
+                <div>
+                    <label>Conjunto A (separado por comas):</label>
+                    <input type="text" id="setA" value="10, 12, 15, 18">
+                </div>
+                <div>
+                    <label>Conjunto B (separado por comas):</label>
+                    <input type="text" id="setB" value="15, 18, 20, 25">
+                </div>
+            </div>
+            <button onclick="calculateSets()" style="margin-top:10px">Calcular Operaciones</button>
+            <div id="setsResult" class="result-box"></div>
+        </div>
+
+        <!-- 5. PROBABILIDAD Y COMBINATORIA -->
+        <div class="grid">
+            <div class="card">
+                <h2>Probabilidad y Combinatoria</h2>
+                <div style="margin-bottom: 15px;">
+                    <label>n (total): <input type="number" id="nVal" value="10" style="width:70px"></label>
+                    <label>r (tomados): <input type="number" id="rVal" value="3" style="width:70px"></label>
+                    <button onclick="calculateProb()" style="padding: 5px 10px;">Calcular</button>
+                </div>
+                <div id="probResult" class="result-box"></div>
+            </div>
+            <div class="card">
+                <h2>Regla Multiplicativa (Árbol)</h2>
+                <p>Simulación de 2 eventos sucesivos:</p>
+                <div class="tree-container" id="treeDiagram">
+                    <!-- El árbol se dibuja aquí -->
+                </div>
+                <div id="treeText" class="result-box"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let data = [];
+    let charts = {};
+
+    function generateRandom() {
+        let r = Array.from({length: 25}, () => Math.floor(Math.random() * 40) + 10);
+        document.getElementById('dataInput').value = r.join(', ');
+        processAll();
+    }
+
+    function processAll() {
+        const val = document.getElementById('dataInput').value;
+        data = val.split(',').map(n => parseFloat(n.trim())).filter(n => !isNaN(n));
+
+        if (data.length < 20) {
+            alert("Se requieren al menos 20 datos.");
+            return;
+        }
+
+        document.getElementById('mainResults').style.display = 'block';
+        data.sort((a,b) => a - b);
+
+        doMeasures();
+        doTable();
+        doCharts();
+        calculateSets();
+        calculateProb();
+        drawTree();
+    }
+
+    function doMeasures() {
+        const n = data.length;
+        const sum = data.reduce((a,b) => a+b, 0);
+        const mean = sum / n;
+        const min = data[0];
+        const max = data[n-1];
+        const range = max - min;
+        
+        let median = (n % 2 === 0) ? (data[n/2 - 1] + data[n/2]) / 2 : data[Math.floor(n/2)];
+
+        const counts = {};
+        data.forEach(x => counts[x] = (counts[x] || 0) + 1);
+        let maxF = Math.max(...Object.values(counts));
+        let modes = Object.keys(counts).filter(x => counts[x] === maxF);
+
+        document.getElementById('measures').innerText = 
+            `Media: ${mean.toFixed(2)}\n` +
+            `Mediana: ${median}\n` +
+            `Moda: ${modes.join(', ')} (f:${maxF})\n` +
+            `Mínimo: ${min}\n` +
+            `Máximo: ${max}\n` +
+            `Rango: ${range}`;
+    }
+
+    function doTable() {
+        const counts = {};
+        data.forEach(x => counts[x] = (counts[x] || 0) + 1);
+        const unique = Object.keys(counts).map(Number).sort((a,b)=>a-b);
+        const n = data.length;
+
+        let html = `<table><tr><th>xi</th><th>fi</th><th>fr</th><th>Fi</th><th>Fr</th></tr>`;
+        let Fi = 0;
+        unique.forEach(x => {
+            let fi = counts[x];
+            let fr = fi / n;
+            Fi += fi;
+            let Fr = Fi / n;
+            html += `<tr><td>${x}</td><td>${fi}</td><td>${fr.toFixed(2)}</td><td>${Fi}</td><td>${Fr.toFixed(2)}</td></tr>`;
+        });
+        document.getElementById('freqTable').innerHTML = html + `</table>`;
+    }
+
+    function calculateSets() {
+        const U = new Set(data);
+        const A = new Set(document.getElementById('setA').value.split(',').map(x=>parseFloat(x.trim())));
+        const B = new Set(document.getElementById('setB').value.split(',').map(x=>parseFloat(x.trim())));
+
+        const union = new Set([...A, ...B]);
+        const inter = new Set([...A].filter(x => B.has(x)));
+        const diffAB = new Set([...A].filter(x => !B.has(x)));
+        const compA = new Set([...U].filter(x => !A.has(x)));
+
+        document.getElementById('setsResult').innerText = 
+            `A ∪ B (Unión): { ${[...union].join(', ')} }\n` +
+            `A ∩ B (Intersección): { ${[...inter].join(', ')} }\n` +
+            `A - B (Diferencia): { ${[...diffAB].join(', ')} }\n` +
+            `A' (Complemento respecto a U): { ${[...compA].slice(0,10).join(', ')}... }`;
+    }
+
+    function fact(n) { return n <= 1 ? 1 : n * fact(n-1); }
+
+    function calculateProb() {
+        const n = parseInt(document.getElementById('nVal').value);
+        const r = parseInt(document.getElementById('rVal').value);
+        
+        const perm = fact(n) / fact(n-r);
+        const comb = perm / fact(r);
+
+        document.getElementById('probResult').innerText = 
+            `Permutaciones P(${n},${r}): ${perm.toLocaleString()}\n` +
+            `Combinaciones C(${n},${r}): ${comb.toLocaleString()}\n\n` +
+            `Probabilidad clásica P(E) = favorable/total\n` +
+            `Ej: P(obtener > 20) = ${(data.filter(x=>x>20).length / data.length).toFixed(4)}`;
+    }
+
+    function drawTree() {
+        // Simulación visual simple
+        const container = document.getElementById('treeDiagram');
+        container.innerHTML = `
+            <div style="display:flex; align-items:center; gap:20px;">
+                <div class="node">Inicio</div>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <div class="node">Evento A (0.5)</div>
+                    <div class="node">Evento B (0.5)</div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:5px;">
+                    <div class="node">Resultado 1 (0.25)</div>
+                    <div class="node">Resultado 2 (0.25)</div>
+                    <div class="node">Resultado 3 (0.25)</div>
+                    <div class="node">Resultado 4 (0.25)</div>
+                </div>
+            </div>
+        `;
+        document.getElementById('treeText').innerText = 
+            "Regla Multiplicativa:\n" +
+            "P(A ∩ B) = P(A) * P(B|A)\n" +
+            "Si P(A)=0.5 y P(B)=0.5, entonces P(Ambos) = 0.25";
+    }
+
+    function doCharts() {
+        const counts = {};
+        data.forEach(x => counts[x] = (counts[x] || 0) + 1);
+        const labels = Object.keys(counts);
+        const vals = Object.values(counts);
+
+        if(charts.h) charts.h.destroy();
+        if(charts.o) charts.o.destroy();
+        if(charts.p) charts.p.destroy();
+
+        // Histogram + Polygon
+        charts.h = new Chart(document.getElementById('histChart'), {
+            data: {
+                labels: labels,
+                datasets: [{ type: 'bar', label: 'fi', data: vals, backgroundColor: '#2563eb88' },
+                           { type: 'line', label: 'Polígono', data: vals, borderColor: '#ef4444' }]
+            }
+        });
+
+        // Ojiva
+        let sum = 0;
+        const cum = vals.map(v => sum += v);
+        charts.o = new Chart(document.getElementById('ojivaChart'), {
+            type: 'line',
+            data: { labels: labels, datasets: [{ label: 'Fi', data: cum, borderColor: '#059669', fill: true, backgroundColor: '#05966922' }] }
+        });
+
+        // Pareto
+        const sorted = Object.entries(counts).sort((a,b) => b[1] - a[1]);
+        charts.p = new Chart(document.getElementById('paretoChart'), {
+            type: 'bar',
+            data: { labels: sorted.map(e=>e[0]), datasets: [{ label: 'Frecuencia', data: sorted.map(e=>e[1]), backgroundColor: '#f59e0b' }] }
+        });
+    }
+</script>
+</body>
+</html>
